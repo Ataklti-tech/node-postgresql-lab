@@ -36,4 +36,17 @@ const protect = catchAsync(async (req, res, next) => {
   next();
 });
 
-module.exports = { protect };
+const restrictTo = catchAsync((...roles) => {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.userType)) {
+      return next(
+        new AppError(
+          "You don't have the permission to perform this action",
+          403,
+        ),
+      );
+    }
+  };
+});
+
+module.exports = { protect, restrictTo };
