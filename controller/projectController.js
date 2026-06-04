@@ -15,6 +15,10 @@ const getProject = catchAsync(async (req, res, next) => {
   const project = Project.findOne({
     where: { projectId: req.params.id, userId: req.user.id },
   });
+  return res.status(200).json({
+    status: "success",
+    results: project,
+  });
 });
 const createProject = catchAsync(async (req, res, next) => {
   const { title, description, status } = req.body;
