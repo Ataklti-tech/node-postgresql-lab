@@ -88,11 +88,27 @@ const login = catchAsync(async (req, res, next) => {
   delete result.password;
   delete result.deletedAt;
 
-  result.token = generateToken(user.id, 201, res);
-
+  // result.token = generateToken(user.id, 201, res);
+  result.token = generateToken({ id: result.id });
   return res
     .status(200)
     .json({ status: "success", message: "Logged in", data: result });
+});
+
+const changePassword = catchAsync(async (req, res, next) => {
+  const { currentPassword, newPassword } = req.body;
+  const user = await User.findOne(req.user.id).select("+password");
+
+  if (currentPassword != user.password) {
+    return next(new AppError("Current password is incorrect", 401));
+  }
+
+  user.password = req.body.password;
+  user.passwordConfirm = req.body.passwordConfirm;
+
+  await user.save();
+
+  generateToken(user, 200, res);
 });
 
 module.exports = { signup, login };
