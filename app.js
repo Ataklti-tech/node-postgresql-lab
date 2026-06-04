@@ -10,16 +10,14 @@ const catchAsync = require("./utils/catchAsync");
 const AppError = require("./utils/appError");
 const globalErrorHandler = require("./controller/errorController");
 const projectRouter = require("./route/projectRoute");
-const { default: rateLimit } = require("express-rate-limit");
-
-app.use(helmet());
+// const { default: rateLimit } = require("express-rate-limit");
 
 if (process.env.NODE_ENV === "Development") {
   app.use(morgan("dev"));
 }
 
 app.use(express.json());
-app.use("/api", rateLimit);
+app.use("/api", apiLimiter);
 
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -27,6 +25,9 @@ app.get("/", (req, res) => {
     message: "REST APIs are working",
   });
 });
+
+app.use(helmet());
+app.use(morgan("dev"));
 
 // all routes will be here
 
